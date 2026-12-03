@@ -1,0 +1,2186 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #070b14;
+    --panel: #0d1422;
+    --panel-light: #111d30;
+    --border: rgba(105, 175, 255, 0.13);
+    --cyan: #39d9ff;
+    --blue: #438cff;
+    --purple: #9b70ff;
+    --text: #edf5ff;
+    --muted: #8292a9;
+    --green: #40e7b1;
+    --danger: #ff6585;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 48% 40%, rgba(24, 67, 115, .16), transparent 48%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+}
+
+button, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app-shell {
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr) 270px;
+    width: 100%;
+    height: 100vh;
+    min-height: 620px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 17px 18px;
+    background: rgba(9, 15, 27, .94);
+    border-right: 1px solid var(--border);
+    z-index: 2;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 35px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(57, 217, 255, .55);
+    border-radius: 13px;
+    color: var(--cyan);
+    font: 700 25px 'Orbitron', sans-serif;
+    box-shadow: 0 0 22px rgba(57, 217, 255, .18);
+}
+
+.brand h2 {
+    font: 600 20px 'Orbitron', sans-serif;
+    letter-spacing: 3px;
+}
+
+.brand span {
+    display: block;
+    color: var(--cyan);
+    font-size: 8px;
+    letter-spacing: 2.5px;
+    margin-top: 4px;
+}
+
+.sidebar-section {
+    margin-bottom: 30px;
+}
+
+.section-label, .eyebrow {
+    color: #71859f;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.section-label {
+    padding: 0 12px;
+    margin-bottom: 12px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 5px;
+    color: #92a2b9;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 12px;
+    transition: .25s;
+}
+
+.nav-item > span {
+    width: 19px;
+    color: #71859f;
+    font-size: 17px;
+    text-align: center;
+}
+
+.nav-item:hover {
+    color: white;
+    background: rgba(57, 217, 255, .06);
+}
+
+.nav-item.active {
+    color: var(--cyan);
+    background: linear-gradient(90deg, rgba(57, 217, 255, .12), rgba(57, 217, 255, .025));
+    border-color: rgba(57, 217, 255, .16);
+    box-shadow: inset 3px 0 var(--cyan);
+}
+
+.nav-item.active > span {
+    color: var(--cyan);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 9px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #168fb8, #7554d9);
+    font-weight: 700;
+}
+
+.profile-card strong {
+    display: block;
+    font-size: 10px;
+}
+
+.profile-card div:nth-child(2) span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.online-dot, .status-indicator, .live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px rgba(64, 231, 177, .6);
+}
+
+.online-dot {
+    margin-left: auto;
+}
+
+/* MAIN AREA */
+
+.main-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 26px 34px 17px;
+    overflow: auto;
+    background-image:
+        linear-gradient(rgba(68, 139, 255, .018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(68, 139, 255, .018) 1px, transparent 1px);
+    background-size: 42px 42px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 19px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.topbar-label {
+    color: #6f849f;
+    font-size: 8px;
+    letter-spacing: 2px;
+    margin-bottom: 7px;
+}
+
+.topbar h1 {
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    color: var(--green);
+    background: rgba(64, 231, 177, .055);
+    border: 1px solid rgba(64, 231, 177, .16);
+    border-radius: 20px;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+/* CHAT PAGE */
+
+.page {
+    display: none;
+    flex: 1;
+    min-height: 0;
+}
+
+.page.active {
+    display: flex;
+    flex-direction: column;
+    animation: page-enter .35s ease;
+}
+
+@keyframes page-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.welcome-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 0 0 auto;
+    padding: 0 0 5px;
+}
+
+.orb-container {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    display: grid;
+    place-items: center;
+    margin: 0 0 5px;
+}
+
+.orb-ring {
+    position: absolute;
+    border: 1px solid rgba(57, 217, 255, .3);
+    border-radius: 50%;
+}
+
+.ring-one {
+    width: 100px;
+    height: 100px;
+    border-top-color: var(--cyan);
+    border-bottom-color: rgba(155,112,255,.5);
+    animation: rotate 9s linear infinite;
+}
+
+.ring-two {
+    width: 82px;
+    height: 82px;
+    border-right: 2px solid var(--purple);
+    border-left-color: transparent;
+    animation: rotate 5s linear infinite reverse;
+}
+
+.ring-three {
+    width: 66px;
+    height: 66px;
+    border-top: 2px solid var(--cyan);
+    border-bottom-color: transparent;
+    animation: rotate 4s linear infinite;
+}
+
+@keyframes rotate {
+    to { transform: rotate(360deg); }
+}
+
+.orb-core {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #9bf5ff, #159bc9 42%, #252e92 75%, #10162d);
+    box-shadow:
+        0 0 20px rgba(57,217,255,.9),
+        0 0 48px rgba(57,217,255,.5),
+        0 0 85px rgba(83,108,255,.4);
+    animation: core-pulse 3s ease-in-out infinite;
+}
+
+.orb-inner {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #d8fbff;
+    filter: blur(5px);
+}
+
+@keyframes core-pulse {
+    0%, 100% { transform: scale(.92); }
+    50% { transform: scale(1.08); }
+}
+
+.orb-particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+}
+
+.particle-one {
+    top: 15px;
+    right: 15px;
+}
+
+.particle-two {
+    bottom: 15px;
+    left: 15px;
+    background: var(--purple);
+    box-shadow: 0 0 12px var(--purple);
+}
+
+.welcome-section .eyebrow {
+    color: var(--cyan);
+    font-size: 8px;
+}
+
+.welcome-section h2 {
+    margin-top: 5px;
+    font-size: clamp(19px, 2.2vw, 26px);
+    font-weight: 600;
+    letter-spacing: -.8px;
+}
+
+.welcome-section h2 span {
+    color: var(--cyan);
+    text-shadow: 0 0 22px rgba(57,217,255,.35);
+}
+
+.welcome-description {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* CHAT CONTAINER - EXPANDED */
+
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    width: 100%;
+    background: rgba(12, 20, 34, .8);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 50px rgba(0,0,0,.16);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 17px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.chat-header > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.chat-header strong {
+    font-size: 11px;
+}
+
+.chat-mode {
+    padding: 5px 8px;
+    color: var(--cyan);
+    background: rgba(57,217,255,.07);
+    border-radius: 5px;
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.chat-messages {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    padding: 18px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 20px;
+    animation: page-enter .25s ease;
+}
+
+.message-avatar {
+    display: grid;
+    flex: 0 0 31px;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    color: var(--cyan);
+    background: rgba(57,217,255,.1);
+    border: 1px solid rgba(57,217,255,.2);
+    border-radius: 9px;
+    font: 600 14px 'Orbitron', sans-serif;
+}
+
+.user-message .message-avatar {
+    color: white;
+    background: linear-gradient(135deg, #327dc6, #7756c9);
+    border: 0;
+}
+
+.message-content {
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.message-author {
+    display: block;
+    margin: 2px 0 7px;
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.user-message .message-author {
+    color: #a995ff;
+}
+
+.message-content p {
+    width: 100%;
+    color: #c3d0e1;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* CHAT INPUT */
+
+.chat-input-area {
+    flex-shrink: 0;
+    padding: 12px 15px;
+    background: rgba(5, 10, 19, .5);
+    border-top: 1px solid var(--border);
+}
+
+.chat-input-area textarea {
+    width: 100%;
+    min-height: 38px;
+    max-height: 110px;
+    resize: none;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.chat-input-area textarea::placeholder {
+    color: #65768d;
+}
+
+.input-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 9px;
+}
+
+.input-hint {
+    color: #687a91;
+    font-size: 8px;
+}
+
+.input-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon-button, .send-button {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: .2s;
+}
+
+.icon-button {
+    width: 34px;
+    height: 32px;
+    color: var(--cyan);
+    background: rgba(57,217,255,.07);
+}
+
+.icon-button:hover {
+    background: rgba(57,217,255,.17);
+    box-shadow: 0 0 15px rgba(57,217,255,.14);
+}
+
+.send-button {
+    padding: 9px 15px;
+    color: #06101b;
+    background: linear-gradient(110deg, var(--cyan), #72aaff);
+    border: none;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.send-button:hover {
+    box-shadow: 0 0 20px rgba(57,217,255,.3);
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* RIGHT PANEL */
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 30px 17px 18px;
+    background: rgba(9, 15, 27, .94);
+    border-left: 1px solid var(--border);
+}
+
+.panel-heading {
+    margin-bottom: 25px;
+}
+
+.panel-heading h3 {
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.monitor-card {
+    padding: 15px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, rgba(19,32,52,.75), rgba(12,20,34,.8));
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.monitor-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #8295ad;
+    font-size: 8px;
+    letter-spacing: 1.3px;
+}
+
+.monitor-title > span:last-child:not(.live-dot) {
+    color: var(--cyan);
+}
+
+.monitor-card h2 {
+    margin-top: 14px;
+    color: var(--cyan);
+    font: 600 17px 'Orbitron', sans-serif;
+    letter-spacing: .7px;
+    overflow-wrap: anywhere;
+}
+
+.monitor-card p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.system-activity {
+    padding: 17px 13px;
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.activity-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    color: #a5b5ca;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.activity-pulse {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .3; }
+}
+
+.panel-footer {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.footer-orb {
+    display: grid;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    color: var(--cyan);
+    border: 1px solid rgba(57,217,255,.4);
+    border-radius: 50%;
+    font: 600 14px 'Orbitron', sans-serif;
+    box-shadow: 0 0 15px rgba(57,217,255,.15);
+}
+
+.panel-footer p {
+    font-size: 9px;
+    line-height: 1.7;
+    letter-spacing: 1px;
+}
+
+.panel-footer p span {
+    color: var(--muted);
+    font-size: 7px;
+}
+
+/* OTHER PAGES */
+
+.page-heading {
+    padding: 35px 0 22px;
+}
+
+.page-heading h2 {
+    margin-top: 9px;
+    font-size: 27px;
+}
+
+.page-heading > p:last-child {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.agent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.info-card {
+    padding: 20px;
+    margin-bottom: 15px;
+    background: rgba(13, 23, 39, .85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.info-card h3 {
+    color: var(--cyan);
+    font-size: 13px;
+}
+
+.info-card p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.large-number {
+    margin-top: 20px;
+    color: var(--cyan);
+    font: 600 34px 'Orbitron', sans-serif;
+}
+
+.app-footer {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 13px;
+    color: #566981;
+    font-size: 7px;
+    letter-spacing: 1.6px;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #263951;
+    border-radius: 5px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .app-shell {
+        grid-template-columns: 200px minmax(0, 1fr);
+    }
+
+    .right-panel {
+        display: none;
+    }
+}
+
+@media (max-width: 700px) {
+    body {
+        overflow: auto;
+    }
+
+    .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        padding: 13px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+        padding: 0 5px 12px;
+    }
+
+    .sidebar-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 8px;
+    }
+
+    .section-label {
+        flex: 0 0 100%;
+        margin-bottom: 5px;
+    }
+
+    .nav-item {
+        width: auto;
+        flex: 1 1 auto;
+        padding: 9px;
+        justify-content: center;
+        font-size: 10px;
+    }
+
+    .nav-item > span {
+        width: auto;
+    }
+
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .main-content {
+        min-height: 650px;
+        padding: 18px 14px;
+    }
+
+    .topbar {
+        gap: 10px;
+    }
+
+    .welcome-section {
+        padding: 8px 0 5px;
+    }
+
+    .orb-container {
+        transform: scale(.88);
+        margin-bottom: 0;
+    }
+
+    .chat-container {
+        min-height: 350px;
+        flex: 1 1 auto;
+    }
+
+    .agent-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .app-footer {
+        margin-top: 14px;
+    }
+}
+
+/* =========================================
+   JARVIS PERMISSION APPROVAL MODAL
+========================================= */
+
+.permission-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 8, 18, 0.82);
+    backdrop-filter: blur(12px);
+}
+
+.permission-overlay[hidden] {
+    display: none;
+}
+
+.permission-modal {
+    width: 100%;
+    max-width: 460px;
+    padding: 34px;
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    border-radius: 20px;
+    background: linear-gradient(
+        145deg,
+        rgba(13, 29, 48, 0.98),
+        rgba(5, 12, 26, 0.99)
+    );
+    box-shadow:
+        0 0 35px rgba(0, 229, 255, 0.12),
+        0 0 90px rgba(0, 229, 255, 0.06);
+    animation: permissionAppear 0.25s ease-out;
+}
+
+.permission-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    border: 1px solid rgba(255, 190, 70, 0.45);
+    border-radius: 16px;
+    color: #ffbf57;
+    background: rgba(255, 190, 70, 0.09);
+    font-size: 28px;
+}
+
+.permission-modal h2 {
+    margin: 8px 0 12px;
+    color: #eafaff;
+    font-family: "Orbitron", sans-serif;
+    font-size: 22px;
+}
+
+.permission-description {
+    color: #9eb5c8;
+    line-height: 1.6;
+}
+
+.permission-details {
+    margin-top: 24px;
+    padding: 18px;
+    border: 1px solid rgba(0, 229, 255, 0.16);
+    border-radius: 12px;
+    background: rgba(0, 229, 255, 0.045);
+}
+
+.permission-details span {
+    color: #00e5ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.permission-details p {
+    margin: 12px 0 0;
+    color: #e5f8ff;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.permission-warning {
+    margin-top: 18px;
+    color: #ffbf57;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.permission-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.permission-actions button {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: 0.2s ease;
+}
+
+#permission-deny {
+    border: 1px solid rgba(255, 90, 110, 0.5);
+    color: #ff7185;
+    background: rgba(255, 90, 110, 0.08);
+}
+
+#permission-deny:hover {
+    background: rgba(255, 90, 110, 0.18);
+}
+
+#permission-allow {
+    border: 1px solid #00e5ff;
+    color: #03131d;
+    background: #00e5ff;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
+}
+
+#permission-allow:hover {
+    background: #70f2ff;
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+}
+
+.permission-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.permission-timer {
+    margin-top: 20px;
+    color: #71899e;
+    text-align: center;
+    font-size: 11px;
+}
+
+@keyframes permissionAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .permission-modal {
+        padding: 24px;
+    }
+
+    .permission-modal h2 {
+        font-size: 19px;
+    }
+}
+
+/* =========================================
+   JARVIS AGENT SELECTOR
+========================================= */
+
+.agent-selector-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.agent-selector-container label {
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.agent-selector {
+    min-width: 190px;
+    padding: 8px 12px;
+    color: var(--text);
+    background: rgba(57, 217, 255, .06);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.agent-selector:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(57, 217, 255, .1);
+}
+
+.agent-selector option {
+    color: var(--text);
+    background: #101a2a;
+}
+
+@media (max-width: 480px) {
+    .agent-selector-container {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .agent-selector {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   JARVIS ADVANCED NEON VOICE WAVEFORM
+========================================= */
+
+.voice-waveform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 10px;
+}
+
+.voice-waveform span {
+    width: 4px;
+    height: 5px;
+    border-radius: 8px;
+    background: linear-gradient(
+        180deg,
+        #b8f7ff,
+        var(--cyan),
+        #477bff
+    );
+    opacity: 0.65;
+    box-shadow: 0 0 6px rgba(57, 217, 255, 0.4);
+    transition: opacity 0.2s ease;
+}
+
+.voice-waveform.active span {
+    opacity: 1;
+    animation: voiceWave 0.85s ease-in-out infinite alternate;
+    box-shadow:
+        0 0 8px var(--cyan),
+        0 0 16px rgba(57, 217, 255, 0.65);
+}
+
+.voice-waveform.active span:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.voice-waveform.active span:nth-child(3) {
+    animation-delay: 0.24s;
+}
+
+.voice-waveform.active span:nth-child(4) {
+    animation-delay: 0.36s;
+}
+
+.voice-waveform.active span:nth-child(5) {
+    animation-delay: 0.18s;
+}
+
+@keyframes voiceWave {
+    0% {
+        height: 5px;
+        transform: scaleY(0.7);
+        opacity: 0.55;
+    }
+
+    100% {
+        height: 28px;
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .voice-waveform.active span {
+        animation: none;
+    }
+}
+
+
+
+/* =========================================
+   JARVIS ANIMATED STATUS INDICATORS
+========================================= */
+
+/* Online status glow */
+#connection-status.online,
+#ai-engine-status.online {
+    color: var(--green);
+    text-shadow: 0 0 8px rgba(64, 231, 177, 0.45);
+}
+
+/* =========================================
+   JARVIS NEON STATUS ANIMATIONS
+========================================= */
+
+.online-dot,
+.status-indicator,
+.live-dot {
+    position: relative;
+    animation: statusGlow 1.8s ease-in-out infinite;
+}
+
+.online-dot::after,
+.status-indicator::after,
+.live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+    animation: statusRipple 2s ease-out infinite;
+}
+
+@keyframes statusGlow {
+    0%, 100% {
+        opacity: 1;
+        filter: brightness(1);
+    }
+    50% {
+        opacity: 0.65;
+        filter: brightness(1.6);
+    }
+}
+
+@keyframes statusRipple {
+    0% {
+        transform: scale(0.7);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+.activity-pulse {
+    animation: blink 1s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--cyan);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .online-dot,
+    .status-indicator,
+    .live-dot,
+    .activity-pulse,
+    .online-dot::after,
+    .status-indicator::after,
+    .live-dot::after {
+        animation: none;
+    }
+}
+
+/* Active system activity */
+.activity-pulse {
+    animation: blink 1s ease-in-out infinite;
+}
+
+
+/* =========================================
+   JARVIS CHAT MESSAGE METADATA
+========================================= */
+
+.message-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 8px;
+}
+
+.message-meta .message-author {
+    display: inline-block;
+    margin: 0;
+}
+
+.agent-badge {
+    padding: 3px 7px;
+    color: var(--cyan);
+    background: rgba(57, 217, 255, 0.08);
+    border: 1px solid rgba(57, 217, 255, 0.2);
+    border-radius: 5px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.message-time {
+    color: var(--muted);
+    font-size: 9px;
+    opacity: 0.8;
+}
+
+
+/* =========================================
+   JARVIS TYPING INDICATOR
+========================================= */
+
+.typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+}
+
+.typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px rgba(57, 217, 255, 0.6);
+    animation: typingBounce 0.8s ease-in-out infinite;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes typingBounce {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-6px);
+        opacity: 1;
+    }
+}
+
+
+/* =========================================
+   JARVIS AGENT ACTIVITY TIMELINE
+========================================= */
+
+.activity-timeline-card {
+    margin-top: 18px;
+}
+
+.timeline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.timeline-header h3 {
+    color: var(--cyan);
+    font-size: 13px;
+}
+
+.timeline-header p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.clear-activity-button {
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: rgba(57, 217, 255, 0.06);
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.clear-activity-button:hover {
+    background: rgba(57, 217, 255, 0.14);
+    border-color: var(--cyan);
+}
+
+.activity-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.timeline-empty {
+    padding: 20px 0;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.timeline-item {
+    position: relative;
+    display: flex;
+    gap: 13px;
+    padding: 0 0 22px;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 19px;
+    left: 7px;
+    bottom: 0;
+    width: 1px;
+    background: rgba(57, 217, 255, 0.2);
+}
+
+.timeline-marker {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: 0 0 9px rgba(57, 217, 255, 0.3);
+}
+
+.timeline-item.completed .timeline-marker {
+    border-color: var(--green);
+    box-shadow: 0 0 9px rgba(64, 231, 177, 0.3);
+}
+
+.timeline-item.failed .timeline-marker {
+    border-color: #ff5c70;
+    box-shadow: 0 0 9px rgba(255, 92, 112, 0.3);
+}
+
+.timeline-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.timeline-event {
+    color: #e5edf8;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.timeline-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.timeline-agent {
+    color: var(--cyan);
+    font-weight: 700;
+}
+
+.timeline-status {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.timeline-status.completed {
+    color: var(--green);
+}
+
+.timeline-status.processing {
+    color: var(--cyan);
+}
+
+.timeline-status.failed {
+    color: #ff5c70;
+}
+
+@media (max-width: 700px) {
+    .timeline-header {
+        align-items: flex-start;
+    }
+
+    .timeline-item {
+        gap: 10px;
+    }
+}
+
+
+/* MOBILE CHAT GREETING IMPROVEMENTS */
+@media (max-width: 480px) {
+    .chat-messages {
+        padding: 12px 10px;
+    }
+
+    .message {
+        gap: 9px;
+    }
+
+    .message-content {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .message-content p {
+        font-size: 13px;
+        line-height: 1.65;
+        overflow-wrap: break-word;
+    }
+}
+/* =========================================
+   JARVIS ANIMATED PARTICLE BACKGROUND
+========================================= */
+
+#particle-background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.75;
+}
+
+/* Keep dashboard content above particles */
+.app-shell {
+    position: relative;
+    z-index: 1;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    #particle-background {
+        opacity: 0.3;
+    }
+}
+/* =========================================
+   JARVIS ORB ENERGY AURA
+========================================= */
+
+.orb-container::before {
+    content: "";
+    position: absolute;
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(0, 200, 255, 0.18) 0%,
+        rgba(0, 170, 255, 0.08) 45%,
+        transparent 72%
+    );
+    filter: blur(8px);
+    animation: orb-energy-aura 3.5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes orb-energy-aura {
+    0%, 100% {
+        transform: scale(0.85);
+        opacity: 0.45;
+    }
+    50% {
+        transform: scale(1.3);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orb-container::before {
+        animation: none;
+    }
+}
+
+/* =========================================
+   JARVIS HOLOGRAPHIC GLASS UI
+========================================= */
+
+.right-panel,
+.monitor-card,
+.info-card,
+.activity-timeline-card {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.monitor-card,
+.info-card {
+    position: relative;
+    overflow: hidden;
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+}
+
+.monitor-card:hover,
+.info-card:hover {
+    border-color: rgba(57, 217, 255, 0.45);
+    box-shadow:
+        0 0 12px rgba(57, 217, 255, 0.12),
+        inset 0 0 16px rgba(57, 217, 255, 0.035);
+    transform: translateY(-2px);
+}
+
+.monitor-card::before,
+.info-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--cyan),
+        transparent
+    );
+    transition: left 0.6s ease;
+    pointer-events: none;
+}
+
+.monitor-card:hover::before,
+.info-card:hover::before {
+    left: 120%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .monitor-card,
+    .info-card {
+        transition: none;
+    }
+
+    .monitor-card:hover,
+    .info-card:hover {
+        transform: none;
+    }
+}
+/* =========================================
+   JARVIS SMART REACTIVE ORB STATES
+========================================= */
+
+/* IDLE */
+.orb-container.state-idle .orb-core {
+    animation: core-pulse 3s ease-in-out infinite;
+}
+
+.orb-container.state-idle .ring-one {
+    animation-duration: 9s;
+}
+
+.orb-container.state-idle .ring-two {
+    animation-duration: 5s;
+}
+
+/* LISTENING */
+.orb-container.state-listening .orb-core {
+    background: radial-gradient(
+        circle at 35% 30%,
+        #e0ffff,
+        #00dfff 42%,
+        #0876c9 75%,
+        #10162d
+    );
+
+    box-shadow:
+        0 0 25px rgba(0, 230, 255, 1),
+        0 0 55px rgba(0, 210, 255, 0.8),
+        0 0 95px rgba(0, 170, 255, 0.5);
+
+    animation: listening-pulse 1s ease-in-out infinite;
+}
+
+.orb-container.state-listening .ring-one {
+    border-color: #00eaff;
+    animation-duration: 3s;
+}
+
+.orb-container.state-listening .ring-two {
+    border-color: #64dfff;
+    animation-duration: 2s;
+}
+
+/* THINKING */
+.orb-container.state-thinking .orb-core {
+    animation: thinking-pulse 0.7s ease-in-out infinite;
+}
+
+.orb-container.state-thinking .ring-one {
+    border-top: 2px solid #ffffff;
+    border-bottom: 2px solid var(--cyan);
+    animation-duration: 1.8s;
+}
+
+.orb-container.state-thinking .ring-two {
+    border-right: 2px solid #ffffff;
+    border-left: 2px solid var(--purple);
+    animation-duration: 1.2s;
+}
+
+.orb-container.state-thinking .ring-three {
+    animation-duration: 0.8s;
+}
+
+/* SPEAKING */
+.orb-container.state-speaking .orb-core {
+    animation: speaking-pulse 0.45s ease-in-out infinite alternate;
+
+    box-shadow:
+        0 0 30px rgba(57, 217, 255, 1),
+        0 0 65px rgba(57, 217, 255, 0.9),
+        0 0 110px rgba(83, 108, 255, 0.7);
+}
+
+.orb-container.state-speaking .ring-one {
+    border-top: 2px solid #ffffff;
+    animation-duration: 2.5s;
+}
+
+.orb-container.state-speaking .ring-two {
+    animation-duration: 1.8s;
+}
+
+.orb-container.state-speaking .ring-three {
+    animation-duration: 1.2s;
+}
+
+/* ANIMATION KEYFRAMES */
+
+@keyframes listening-pulse {
+    0%, 100% {
+        transform: scale(0.95);
+    }
+
+    50% {
+        transform: scale(1.16);
+    }
+}
+
+@keyframes thinking-pulse {
+    0%, 100% {
+        transform: scale(0.9);
+        filter: brightness(0.9);
+    }
+
+    50% {
+        transform: scale(1.12);
+        filter: brightness(1.7);
+    }
+}
+
+@keyframes speaking-pulse {
+    from {
+        transform: scale(0.95);
+    }
+
+    to {
+        transform: scale(1.15);
+    }
+}
+
+/* REDUCED MOTION SUPPORT */
+
+@media (prefers-reduced-motion: reduce) {
+    .orb-container.state-listening .orb-core,
+    .orb-container.state-thinking .orb-core,
+    .orb-container.state-speaking .orb-core {
+        animation: none;
+    }
+}
+/* =========================================
+   JARVIS ORB ANIMATED ENERGY WAVES
+========================================= */
+
+.orb-container::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    left: 50%;
+    top: 50%;
+    border: 1px solid rgba(57, 217, 255, 0.7);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* LISTENING ENERGY WAVES */
+.orb-container.state-listening::after {
+    animation: listening-energy-wave 1.8s ease-out infinite;
+    border-color: rgba(0, 230, 255, 0.8);
+}
+
+/* SPEAKING ENERGY WAVES */
+.orb-container.state-speaking::after {
+    animation: speaking-energy-wave 1s ease-out infinite;
+    border-color: rgba(120, 160, 255, 0.9);
+}
+
+@keyframes listening-energy-wave {
+    0% {
+        transform: translate(-50%, -50%) scale(0.75);
+        opacity: 0.8;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.9);
+        opacity: 0;
+    }
+}
+
+@keyframes speaking-energy-wave {
+    0% {
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2.1);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orb-container::after {
+        animation: none !important;
+    }
+}
+/* =========================================
+   JARVIS ORB PARTICLE ORBIT
+========================================= */
+
+.orb-particle {
+    transform-origin: 50% 50%;
+}
+
+.particle-one {
+    animation: particle-orbit-one 4s linear infinite;
+}
+
+.particle-two {
+    animation: particle-orbit-two 5s linear infinite;
+}
+
+@keyframes particle-orbit-one {
+    from {
+        transform: rotate(0deg) translateX(48px) rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg) translateX(48px) rotate(-360deg);
+    }
+}
+
+@keyframes particle-orbit-two {
+    from {
+        transform: rotate(180deg) translateX(48px) rotate(-180deg);
+    }
+    to {
+        transform: rotate(540deg) translateX(48px) rotate(-540deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orb-particle {
+        animation: none;
+    }
+}
+/* =========================================
+   JARVIS DYNAMIC ORB RING COLORS
+========================================= */
+
+/* IDLE */
+.orb-container.state-idle .ring-one {
+    border-top-color: var(--cyan);
+    border-bottom-color: var(--purple);
+}
+
+.orb-container.state-idle .ring-two {
+    border-right-color: var(--purple);
+}
+
+/* LISTENING */
+.orb-container.state-listening .orb-ring {
+    filter: drop-shadow(0 0 6px #00eaff);
+}
+
+.orb-container.state-listening .ring-three {
+    border-top-color: #ffffff;
+}
+
+/* THINKING */
+.orb-container.state-thinking .orb-ring {
+    filter: drop-shadow(0 0 8px #a78bfa);
+}
+
+.orb-container.state-thinking .ring-three {
+    border-top-color: #ffffff;
+}
+
+/* SPEAKING */
+.orb-container.state-speaking .orb-ring {
+    filter: drop-shadow(0 0 9px #477bff);
+}
+
+.orb-container.state-speaking .ring-three {
+    border-top-color: #ffffff;
+}
+
+/* Smooth color transitions */
+.orb-ring {
+    transition:
+        border-color 0.5s ease,
+        filter 0.5s ease;
+}
+/* =========================================
+   JARVIS ANIMATED CORE ENERGY
+========================================= */
+
+.orb-inner {
+    background: conic-gradient(
+        from 0deg,
+        #ffffff,
+        #00eaff,
+        #477bff,
+        #a78bfa,
+        #ffffff
+    );
+
+    box-shadow:
+        0 0 12px rgba(0, 230, 255, 0.9),
+        0 0 22px rgba(71, 123, 255, 0.7);
+
+    animation: core-energy-flow 4s linear infinite;
+}
+
+/* LISTENING */
+.orb-container.state-listening .orb-inner {
+    animation-duration: 1.5s;
+    box-shadow:
+        0 0 16px #00eaff,
+        0 0 28px rgba(0, 230, 255, 0.9);
+}
+
+/* THINKING */
+.orb-container.state-thinking .orb-inner {
+    animation-duration: 0.7s;
+    box-shadow:
+        0 0 18px #ffffff,
+        0 0 30px #a78bfa;
+}
+
+/* SPEAKING */
+.orb-container.state-speaking .orb-inner {
+    animation-duration: 0.45s;
+    box-shadow:
+        0 0 18px #00eaff,
+        0 0 32px #477bff;
+}
+
+@keyframes core-energy-flow {
+    from {
+        transform: rotate(0deg) scale(0.9);
+    }
+
+    50% {
+        transform: rotate(180deg) scale(1.2);
+    }
+
+    to {
+        transform: rotate(360deg) scale(0.9);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orb-inner {
+        animation: none;
+    }
+}
+/* =========================================
+   JARVIS 3D HOLOGRAPHIC SCANNING EFFECT
+========================================= */
+
+.orb-container {
+    isolation: isolate;
+}
+
+.orb-container .orb-core {
+    position: relative;
+    overflow: hidden;
+}
+
+.orb-container .orb-core::after {
+    content: "";
+    position: absolute;
+    inset: -100%;
+    background: linear-gradient(
+        115deg,
+        transparent 42%,
+        rgba(255, 255, 255, 0.12) 48%,
+        rgba(0, 234, 255, 0.85) 50%,
+        rgba(255, 255, 255, 0.12) 52%,
+        transparent 58%
+    );
+    animation: orb-holographic-scan 3s linear infinite;
+    pointer-events: none;
+}
+
+.orb-container.state-listening .orb-core::after {
+    animation-duration: 1.5s;
+}
+
+.orb-container.state-thinking .orb-core::after {
+    animation-duration: 0.8s;
+}
+
+.orb-container.state-speaking .orb-core::after {
+    animation-duration: 1s;
+}
+
+@keyframes orb-holographic-scan {
+    from {
+        transform: translateX(-35%) rotate(0deg);
+    }
+
+    to {
+        transform: translateX(35%) rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orb-container .orb-core::after {
+        animation: none;
+    }
+}
+/* =========================================
+   JARVIS VOICE-REACTIVE ORB GLOW
+========================================= */
+
+.orb-container.voice-reactive .orb-core {
+    animation: voice-reactive-glow 0.22s ease-out;
+}
+
+.orb-container.voice-reactive .orb-inner {
+    filter: brightness(2);
+}
+
+@keyframes voice-reactive-glow {
+    0% {
+        transform: scale(1);
+        filter: brightness(1);
+        box-shadow:
+            0 0 20px rgba(57, 217, 255, 0.8);
+    }
+
+    50% {
+        transform: scale(1.22);
+        filter: brightness(1.8);
+        box-shadow:
+            0 0 35px rgba(57, 217, 255, 1),
+            0 0 65px rgba(83, 108, 255, 0.9);
+    }
+
+    100% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orb-container.voice-reactive .orb-core {
+        animation: none;
+    }
+}
+/* =========================================
+   JARVIS FUTURISTIC BUTTON HOVER EFFECT
+========================================= */
+
+button:not(:disabled) {
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        filter 0.25s ease;
+}
+
+button:not(:disabled):hover {
+    filter: brightness(1.12);
+    box-shadow:
+        0 0 10px rgba(57, 217, 255, 0.25),
+        0 0 22px rgba(57, 217, 255, 0.12);
+}
+
+button:not(:disabled):active {
+    transform: scale(0.96);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button {
+        transition: none !important;
+    }
+
+    button:not(:disabled):active {
+        transform: none;
+    }
+}
+/* =========================================
+   JARVIS BUTTON CLICK RIPPLE ANIMATION
+========================================= */
+
+button {
+    position: relative;
+    overflow: hidden;
+}
+
+.button-ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: rgba(57, 217, 255, 0.45);
+    transform: scale(0);
+    animation: button-ripple-effect 0.6s ease-out forwards;
+}
+
+@keyframes button-ripple-effect {
+    to {
+        transform: scale(2.5);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button-ripple {
+        animation: none;
+        display: none;
+    }
+}
+/* =========================================
+   JARVIS HOLOGRAPHIC FACE BACKGROUND
+========================================= */
+
+.jarvis-face-background {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: min(75vw, 850px);
+    height: min(75vh, 650px);
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.13;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+}
+
+.jarvis-face-background img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter:
+        drop-shadow(0 0 18px rgba(57, 217, 255, 0.35))
+        saturate(1.2);
+}
+
+.app-shell {
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 768px) {
+    .jarvis-face-background {
+        width: 95vw;
+        height: 55vh;
+        opacity: 0.09;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jarvis-face-background img {
+        animation: none;
+    }
+}
+/* =========================================
+   JARVIS CINEMATIC VIDEO BACKGROUND
+========================================= */
+
+.jarvis-video-background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.22;
+    filter: brightness(0.65) saturate(1.2);
+}
+
+.app-shell {
+    position: relative;
+    z-index: 1;
+}

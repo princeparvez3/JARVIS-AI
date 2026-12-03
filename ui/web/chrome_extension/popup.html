@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS AI</title>
+
+    <style>
+        body {
+            width: 300px;
+            padding: 15px;
+            font-family: Arial, sans-serif;
+            background: #101820;
+            color: #ffffff;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #00d9ff;
+        }
+
+        p {
+            font-size: 13px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            background: #00bcd4;
+            color: #001219;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #00e5ff;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #pairing-status {
+            color: #b0bec5;
+        }
+
+        #page-result {
+            margin-top: 12px;
+            padding: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #1b2935;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>JARVIS AI</h2>
+
+    <p id="connection-status">Checking connection...</p>
+    <p id="pairing-status">Not paired</p>
+
+    <button id="pair-button" type="button">
+        Pair with JARVIS
+    </button>
+
+    <button id="read-page-button" type="button">
+        Read Current Page
+    </button>
+
+    <pre id="page-result">Webpage content will appear here.</pre>
+
+    <script src="popup.js"></script>
+</body>
+</html>

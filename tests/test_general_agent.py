@@ -1,0 +1,89 @@
+
+import unittest
+from unittest.mock import MagicMock
+
+from agents.general_agent import GeneralAssistantAgent
+
+
+class TestGeneralAssistantAgent(unittest.TestCase):
+
+    def setUp(self):
+        self.gemini_client = MagicMock()
+        self.gemini_client.generate_response.return_value = (
+            "Assalam o Alaikum! Main aapki madad ke liye hazir hoon."
+        )
+
+        self.agent = GeneralAssistantAgent(
+            gemini_client=self.gemini_client,
+        )
+
+    def test_successful_general_response(self):
+        result = self.agent.execute("Hello JARVIS")
+
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["agent"], "general")
+        self.assertIn("Assalam", result["answer"])
+
+    def test_gemini_receives_general_assistant_prompt(self):
+        self.agent.execute("Explain artificial intelligence.")
+
+        prompt = (
+            self.gemini_client.generate_response.call_args.args[0]
+        )
+
+        self.assertIn("helpful personal AI assistant", prompt)
+        self.assertIn("Explain artificial intelligence.", prompt)
+
+    def test_task_is_trimmed(self):
+        self.agent.execute("  Hello JARVIS  ")
+
+        prompt = (
+            self.gemini_client.generate_response.call_args.args[0]
+        )
+
+        self.assertIn("Hello JARVIS", prompt)
+
+    def test_missing_gemini_returns_unavailable(self):
+        agent = GeneralAssistantAgent(gemini_client=None)
+
+        result = agent.execute("Hello")
+
+        self.assertEqual(result["status"], "gemini_unavailable")
+        self.assertEqual(result["agent"], "general")
+
+    def test_gemini_failure_is_handled(self):
+        self.gemini_client.generate_response.side_effect = (
+            RuntimeError("Gemini unavailable")
+        )
+
+        result = self.agent.execute("Hello")
+
+        self.assertEqual(result["status"], "generation_failed")
+        self.assertIn("Gemini unavailable", result["answer"])
+
+    def test_empty_gemini_response_is_handled(self):
+        self.gemini_client.generate_response.return_value = "   "
+
+        result = self.agent.execute("Hello")
+
+        self.assertEqual(result["status"], "generation_failed")
+
+    def test_empty_task_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.agent.execute("")
+
+    def test_whitespace_task_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.agent.execute("   ")
+
+    def test_non_string_task_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.agent.execute(123)
+
+    def test_task_over_limit_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.agent.execute("A" * 10001)
+
+
+if __name__ == "__main__":
+    unittest.main()

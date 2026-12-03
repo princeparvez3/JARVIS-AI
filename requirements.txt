@@ -1,0 +1,10 @@
+
+google-genai==2.33.0
+python-dotenv==1.2.4
+SpeechRecognition==3.17.0
+PyAudio==0.2.14
+faster-whisper==1.2.1
+pyautogui==0.9.54
+ddgs==9.16.1
+fastapi==0.165.0
+uvicorn[standard]==0.54.0

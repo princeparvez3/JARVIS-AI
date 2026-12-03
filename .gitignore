@@ -1,0 +1,29 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# Local data and exports
+data/*
+!data/.gitkeep
+exports/*
+!exports/.gitkeep
+
+# Testing and editor files
+.pytest_cache/
+.coverage
+.vscode/
