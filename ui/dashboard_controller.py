@@ -137,6 +137,7 @@ class DashboardController:
         self,
         message: str,
         selected_agent: str = "auto",
+        conversation_history: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """Route commands first, then use automatic or manual AI selection."""
 
@@ -215,12 +216,28 @@ class DashboardController:
             agent_name = selected_agent.strip().lower()
 
             if agent_name == "auto":
-                result = self.coordinator.execute(cleaned_message)
+                if conversation_history:
+                    result = self.coordinator.execute(
+                        cleaned_message,
+                        conversation_history=conversation_history,
+                    )
+                else:
+                    result = self.coordinator.execute(
+                        cleaned_message,
+                    )
+
             else:
-                result = self.coordinator.execute(
-                    cleaned_message,
-                    agent_name=agent_name,
-                )
+                if conversation_history:
+                    result = self.coordinator.execute(
+                        cleaned_message,
+                        agent_name=agent_name,
+                        conversation_history=conversation_history,
+                    )
+                else:
+                    result = self.coordinator.execute(
+                        cleaned_message,
+                        agent_name=agent_name,
+                    )
 
             if not isinstance(result, dict):
                 raise TypeError(
@@ -240,3 +257,62 @@ class DashboardController:
                 ),
                 "sources": [],
             }
+
+    def summarize_conversation(
+        self,
+        existing_summary: str,
+        messages: list[dict[str, Any]],
+    ) -> str:
+        """Generate an updated summary from older conversation messages."""
+
+        if self.gemini_client is None:
+            raise RuntimeError("Gemini client is not available.")
+
+        if not messages:
+            return existing_summary.strip()
+
+        conversation_lines = []
+
+        for item in messages:
+            if not isinstance(item, dict):
+                continue
+
+            role = item.get("role")
+            content = item.get("content")
+
+            if (
+                role in ("user", "assistant")
+                and isinstance(content, str)
+                and content.strip()
+            ):
+                conversation_lines.append(
+                    f"{role.upper()}: {content.strip()}"
+                )
+
+        if not conversation_lines:
+            return existing_summary.strip()
+
+        prompt = f"""
+Update the conversation summary using the new older messages.
+
+Instructions:
+- Preserve important facts, decisions, preferences, and project progress.
+- Keep technical details, file names, and unresolved tasks when relevant.
+- Remove repetition and unimportant small talk.
+- Do not invent information.
+- Write a concise summary that can help an AI assistant continue this conversation.
+- Return only the updated summary.
+
+Existing summary:
+{existing_summary.strip() or "No previous summary."}
+
+New conversation messages:
+{chr(10).join(conversation_lines)}
+"""
+
+        summary = self.gemini_client.generate_response(prompt)
+
+        if not isinstance(summary, str) or not summary.strip():
+            raise ValueError("Gemini returned an empty conversation summary.")
+
+        return summary.strip()[:4000]

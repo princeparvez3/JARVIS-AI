@@ -34,11 +34,13 @@ class AgentCoordinator:
         self,
         task: str,
         agent_name: str | None = None,
+        conversation_history: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """Execute a task using automatic routing or a manually selected agent."""
 
         task = BaseAgent.validate_task(task)
 
+        # Route using only the current user message.
         if agent_name is None or agent_name == "auto":
             agent_name = self.task_router.route(task)
 
@@ -48,7 +50,52 @@ class AgentCoordinator:
             )
 
         selected_agent = self.agents[agent_name]
-        result = selected_agent.execute(task)
+
+        # Add recent conversation context without exceeding the task limit.
+        contextual_task = task
+
+        if conversation_history:
+            history_lines = []
+
+            for item in conversation_history:
+                if not isinstance(item, dict):
+                    continue
+
+                role = item.get("role")
+                content = item.get("content")
+
+                if (
+                    role in ("summary", "user", "assistant")
+                    and isinstance(content, str)
+                    and content.strip()
+                ):
+                    if role == "summary":
+                        label = "CONVERSATION SUMMARY"
+                    else:
+                        label = role.upper()
+
+                    history_lines.append(
+                        f"{label}: {content.strip()}"
+                    )
+
+            while history_lines:
+                candidate = (
+                    "Previous conversation context:\n"
+                    + "\n".join(history_lines)
+                    + "\n\nUse this history only to understand context "
+                    "and follow-up references. Respond to the current "
+                    "user message below.\n\n"
+                    + "Current user message:\n"
+                    + task
+                )
+
+                if len(candidate) <= 10000:
+                    contextual_task = candidate
+                    break
+
+                history_lines.pop(0)
+
+        result = selected_agent.execute(contextual_task)
 
         if not isinstance(result, dict):
             raise TypeError(

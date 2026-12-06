@@ -156,6 +156,31 @@ class TestAgentCoordinator(unittest.TestCase):
         self.coding_agent.execute.assert_not_called()
         self.general_agent.execute.assert_not_called()
 
+    def test_conversation_summary_is_included_in_context(self):
+        self.router.route.return_value = "general"
+
+        conversation_history = [
+            {
+                "role": "summary",
+                "content": "Project name is JARVIS AI, built using Python.",
+            },
+            {
+                "role": "user",
+                "content": "My project name is JARVIS AI.",
+            },
+        ]
+
+        self.coordinator.execute(
+            "What is my project name?",
+            conversation_history=conversation_history,
+        )
+
+        contextual_task = self.general_agent.execute.call_args[0][0]
+
+        self.assertIn("CONVERSATION SUMMARY:", contextual_task)
+        self.assertIn("Project name is JARVIS AI", contextual_task)
+        self.assertIn("What is my project name?", contextual_task)
+
 
 if __name__ == "__main__":
     unittest.main()

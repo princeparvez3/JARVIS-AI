@@ -171,6 +171,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const voiceButton = document.getElementById("voice-button");
     const voiceWaveform = document.getElementById("voice-waveform");
     const agentSelector = document.getElementById("agent-selector");
+    const newChatButton = document.getElementById("new-chat-button");
+    const chatHistoryList = document.getElementById("chat-history-list");
 
     const connectionStatus = document.getElementById("connection-status");
     const memoryCount = document.getElementById("memory-count");
@@ -196,6 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================================
 
     let chatBusy = false;
+    let activeChatId = null;
     let activePermissionId = null;
     let permissionSeconds = 120;
     let permissionCountdown = null;
@@ -353,6 +356,216 @@ document.addEventListener("DOMContentLoaded", () => {
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
         return messageElement;
+    }
+
+    // =========================================
+    // CHAT HISTORY MANAGEMENT
+    // =========================================
+
+    async function loadChatHistory() {
+        if (!chatHistoryList) return;
+
+        try {
+            const response = await fetch("/api/chats");
+
+            if (!response.ok) {
+                throw new Error("Could not load chat history.");
+            }
+
+            const result = await response.json();
+            const chats = result.chats || [];
+
+            chatHistoryList.replaceChildren();
+
+            if (chats.length === 0) {
+                const emptyMessage = document.createElement("p");
+                emptyMessage.className = "chat-history-empty";
+                emptyMessage.textContent = "No saved conversations";
+                chatHistoryList.appendChild(emptyMessage);
+                return;
+            }
+
+            chats.forEach((chat) => {
+                const item = document.createElement("div");
+                item.className = "chat-history-row";
+
+                const chatButton = document.createElement("button");
+                chatButton.className = "chat-history-item";
+                chatButton.textContent = chat.title;
+                chatButton.title = chat.title;
+
+                if (chat.id === activeChatId) {
+                    chatButton.classList.add("active");
+                }
+
+                chatButton.addEventListener("click", () => {
+                    openChat(chat.id);
+                });
+
+                const actions = document.createElement("div");
+                actions.className = "chat-history-actions";
+
+                const renameButton = document.createElement("button");
+                renameButton.textContent = "✎";
+                renameButton.title = "Rename chat";
+                renameButton.addEventListener("click", () => {
+                    renameChat(chat.id, chat.title);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "×";
+                deleteButton.title = "Delete chat";
+                deleteButton.addEventListener("click", () => {
+                    deleteChat(chat.id);
+                });
+
+                actions.append(renameButton, deleteButton);
+                item.append(chatButton, actions);
+                chatHistoryList.appendChild(item);
+            });
+
+        } catch (error) {
+            console.error("Chat history error:", error);
+        }
+    }
+
+
+    async function openChat(chatId) {
+        if (chatBusy) return;
+
+        try {
+            const response = await fetch(
+                `/api/chats/${encodeURIComponent(chatId)}/messages`
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not restore conversation.");
+            }
+
+            const result = await response.json();
+
+            activeChatId = chatId;
+            chatMessages.replaceChildren();
+
+            (result.messages || []).forEach((message) => {
+                addMessage(
+                    message.content,
+                    message.role
+                );
+            });
+
+            await loadChatHistory();
+            updateActivity("Previous conversation restored.");
+
+        } catch (error) {
+            addMessage(
+                `Chat restore failed: ${error.message}`,
+                "assistant"
+            );
+        }
+    }
+
+
+    async function startNewChat() {
+        if (chatBusy) return;
+
+        try {
+            const response = await fetch("/api/chats", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    title: "New Chat"
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not create a new chat.");
+            }
+
+            const result = await response.json();
+
+            activeChatId = result.chat_id;
+            chatMessages.replaceChildren();
+
+            await loadChatHistory();
+            updateActivity("New conversation started.");
+
+            if (messageInput) {
+                messageInput.focus();
+            }
+
+        } catch (error) {
+            addMessage(
+                `New chat failed: ${error.message}`,
+                "assistant"
+            );
+        }
+    }
+
+        async function renameChat(chatId, currentTitle) {
+        const newTitle = prompt("Enter new chat title:", currentTitle);
+
+        if (!newTitle || !newTitle.trim()) return;
+
+        try {
+            const response = await fetch(
+                `/api/chats/${encodeURIComponent(chatId)}/rename`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        title: newTitle.trim()
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not rename chat.");
+            }
+
+            await loadChatHistory();
+            updateActivity("Conversation renamed.");
+
+        } catch (error) {
+            alert(`Rename failed: ${error.message}`);
+        }
+    }
+
+
+    async function deleteChat(chatId) {
+        const confirmed = confirm(
+            "Are you sure you want to delete this conversation?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(
+                `/api/chats/${encodeURIComponent(chatId)}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not delete chat.");
+            }
+
+            if (activeChatId === chatId) {
+                activeChatId = null;
+                chatMessages.replaceChildren();
+            }
+
+            await loadChatHistory();
+            updateActivity("Conversation deleted.");
+
+        } catch (error) {
+            alert(`Delete failed: ${error.message}`);
+        }
     }
 
     // =========================================
@@ -686,11 +899,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
                 body: JSON.stringify({
                     message: message,
-                    selected_agent: selectedAgent
+                    selected_agent: selectedAgent,
+                    chat_id: activeChatId
                 })
             });
 
             const result = await response.json();
+
+            if (result.chat_id) {
+                activeChatId = result.chat_id;
+            }
+            await loadChatHistory();
 
             if (!response.ok) {
                 throw new Error(result.detail || "JARVIS request failed.");
@@ -1493,6 +1712,13 @@ document.addEventListener("DOMContentLoaded", () => {
     // =========================================
     // START JARVIS WEB INTERFACE
     // =========================================
+
+    // Chat history initialization
+    if (newChatButton) {
+        newChatButton.addEventListener("click", startNewChat);
+    }
+
+    loadChatHistory();
 
     loadStatus();
 

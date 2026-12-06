@@ -2,6 +2,7 @@
 from pathlib import Path
 import secrets
 import tempfile
+import time
 from threading import Event, Lock
 from typing import Any
 from uuid import uuid4
@@ -15,6 +16,7 @@ from starlette.concurrency import run_in_threadpool
 import uvicorn
 
 from ui.dashboard_controller import DashboardController
+from memory.chat_history_manager import ChatHistoryManager
 from voice.speech_to_text import SpeechToText
 
 
@@ -75,6 +77,7 @@ def request_browser_permission(prompt: str) -> bool:
 controller = DashboardController(
     permission_callback=request_browser_permission
 )
+chat_history = ChatHistoryManager()
 
 
 app = FastAPI(
@@ -102,6 +105,11 @@ app.mount(
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=10000)
     selected_agent: str = Field(default="auto", max_length=50)
+    chat_id: str | None = Field(default=None, max_length=36)
+
+
+class RenameChatRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
 
 
 class PermissionDecision(BaseModel):
@@ -113,6 +121,14 @@ class ExtensionPairRequest(BaseModel):
         min_length=64,
         max_length=64,
         pattern=r"^[a-fA-F0-9]{64}$",
+    )
+
+
+class CreateChatRequest(BaseModel):
+    title: str = Field(
+        default="New Chat",
+        min_length=1,
+        max_length=200,
     )
 
 
@@ -144,8 +160,6 @@ def validate_extension_origin(
 def validate_extension_token(request: Request) -> None:
     """Validate the paired extension's bearer token."""
 
-    # Some extension GET requests do not include an Origin header.
-    # Missing Origin is allowed here only; the bearer token is still required.
     validate_extension_origin(
         request,
         allow_missing_origin=True,
@@ -205,6 +219,72 @@ async def get_status() -> dict[str, Any]:
         ) from exc
 
 
+@app.get("/api/chats")
+async def get_chats() -> dict[str, Any]:
+    return {"chats": chat_history.get_chats()}
+
+
+@app.post("/api/chats")
+async def create_chat(
+    request: CreateChatRequest,
+) -> dict[str, Any]:
+    chat_id = chat_history.create_chat(request.title)
+
+    return {
+        "success": True,
+        "chat_id": chat_id,
+    }
+
+
+@app.get("/api/chats/{chat_id}/messages")
+async def get_chat_messages(chat_id: str) -> dict[str, Any]:
+    try:
+        messages = chat_history.get_messages(chat_id)
+
+        return {
+            "chat_id": chat_id,
+            "messages": messages,
+        }
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        ) from exc
+
+
+@app.post("/api/chats/{chat_id}/rename")
+async def rename_chat(
+    chat_id: str,
+    request: RenameChatRequest,
+) -> dict[str, Any]:
+    success = chat_history.rename_chat(
+        chat_id,
+        request.title,
+    )
+
+    if not success:
+        raise HTTPException(
+            status_code=404,
+            detail="Chat not found.",
+        )
+
+    return {"success": True}
+
+
+@app.delete("/api/chats/{chat_id}")
+async def delete_chat(chat_id: str) -> dict[str, Any]:
+    success = chat_history.delete_chat(chat_id)
+
+    if not success:
+        raise HTTPException(
+            status_code=404,
+            detail="Chat not found.",
+        )
+
+    return {"success": True}
+
+
 @app.post("/api/extension/pair")
 async def pair_extension(
     request: Request,
@@ -214,7 +294,6 @@ async def pair_extension(
 
     global paired_extension_token
 
-    # Pairing always requires the exact trusted extension origin.
     validate_extension_origin(request)
 
     with extension_pair_lock:
@@ -300,14 +379,18 @@ def transcribe_browser_audio(audio_path: str) -> str:
 
     with voice_lock:
         if voice_engine is None:
-            voice_engine = SpeechToText(model_size="small")
+            voice_engine = SpeechToText(model_size="base")
 
-        return voice_engine.transcribe_audio_file(audio_path)
+        return voice_engine.transcribe_audio_file(
+            audio_path,
+            beam_size=1,
+        )
 
 
 def process_chat_message(
     message: str,
     selected_agent: str,
+    conversation_history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run one chat request without blocking the web event loop."""
 
@@ -315,6 +398,7 @@ def process_chat_message(
         result = controller.process_message(
             message=message,
             selected_agent=selected_agent,
+            conversation_history=conversation_history,
         )
 
     if not isinstance(result, dict):
@@ -326,6 +410,8 @@ def process_chat_message(
 @app.post("/api/voice/transcribe")
 async def transcribe_voice(request: Request) -> dict[str, Any]:
     """Receive browser audio and transcribe it using local Whisper."""
+
+    started_at = time.perf_counter()
 
     content_type = request.headers.get("content-type", "")
 
@@ -362,6 +448,12 @@ async def transcribe_voice(request: Request) -> dict[str, Any]:
         text = await run_in_threadpool(
             transcribe_browser_audio,
             str(audio_path),
+        )
+
+        elapsed = time.perf_counter() - started_at
+        print(
+            f"[VOICE TIMING] Transcription completed in {elapsed:.2f} seconds",
+            flush=True,
         )
 
         if not text:
@@ -402,12 +494,135 @@ async def chat(request: ChatRequest) -> dict[str, Any]:
             detail="Message cannot be empty.",
         )
 
+    chat_started_at = time.perf_counter()
+
     try:
-        return await run_in_threadpool(
+        # Retrieve the full history before saving the current message.
+        if request.chat_id:
+            chat_id = request.chat_id
+
+            try:
+                all_messages = chat_history.get_messages(chat_id)
+            except ValueError as exc:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Chat not found.",
+                ) from exc
+
+        else:
+            chat_id = chat_history.create_chat(
+                title=message[:50]
+            )
+            all_messages = []
+
+        # Load the saved summary and its message cursor.
+        summary_info = chat_history.get_chat_summary(chat_id)
+        existing_summary = summary_info["summary"]
+        summary_cursor = summary_info["through_message_id"]
+
+        # Summarize only older messages not covered by the saved summary.
+        older_messages = all_messages[:-12]
+        unsummarized_messages = [
+            item
+            for item in older_messages
+            if item["id"] > summary_cursor
+        ]
+
+        if unsummarized_messages:
+            summary_started_at = time.perf_counter()
+
+            try:
+                updated_summary = await run_in_threadpool(
+                    controller.summarize_conversation,
+                    existing_summary,
+                    unsummarized_messages,
+                )
+
+                summary_elapsed = (
+                    time.perf_counter() - summary_started_at
+                )
+                print(
+                    f"[CHAT TIMING] Conversation summary: {summary_elapsed:.2f} seconds",
+                    flush=True,
+                )
+
+                if updated_summary:
+                    last_summarized_id = max(
+                        item["id"] for item in unsummarized_messages
+                    )
+
+                    chat_history.update_chat_summary(
+                        chat_id,
+                        updated_summary,
+                        last_summarized_id,
+                    )
+
+                    existing_summary = updated_summary
+
+            except Exception as exc:
+                print(
+                    f"[CHAT TIMING] Summary failed: {type(exc).__name__}: {exc}",
+                    flush=True,
+                )
+
+        # Send the saved summary and latest 12 messages to the agent.
+        conversation_history = []
+
+        if existing_summary:
+            conversation_history.append({
+                "role": "summary",
+                "content": existing_summary,
+            })
+
+        conversation_history.extend(all_messages[-12:])
+
+        # Save the current user message after retrieving old history.
+        chat_history.add_message(
+            chat_id,
+            "user",
+            message,
+        )
+
+        # Process using the current chat's conversation history.
+        processing_started_at = time.perf_counter()
+
+        result = await run_in_threadpool(
             process_chat_message,
             message,
             request.selected_agent,
+            conversation_history,
         )
+
+        processing_elapsed = (
+            time.perf_counter() - processing_started_at
+        )
+        print(
+            f"[CHAT TIMING] Complete AI processing: {processing_elapsed:.2f} seconds",
+            flush=True,
+        )
+
+        # Persist JARVIS's complete answer.
+        answer = result.get("answer")
+
+        if isinstance(answer, str) and answer.strip():
+            chat_history.add_message(
+                chat_id,
+                "assistant",
+                answer,
+            )
+
+        result["chat_id"] = chat_id
+
+        total_elapsed = time.perf_counter() - chat_started_at
+        print(
+            f"[CHAT TIMING] Total chat request: {total_elapsed:.2f} seconds",
+            flush=True,
+        )
+
+        return result
+
+    except HTTPException:
+        raise
 
     except ValueError as exc:
         raise HTTPException(
@@ -425,9 +640,13 @@ async def chat(request: ChatRequest) -> dict[str, Any]:
         ) from exc
 
 
+# =========================================
+# START JARVIS WEB SERVER
+# =========================================
+
 if __name__ == "__main__":
     uvicorn.run(
-        "ui.web.server:app",
+        app,
         host="127.0.0.1",
         port=8000,
         reload=False,

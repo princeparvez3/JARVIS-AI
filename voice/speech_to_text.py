@@ -1,5 +1,6 @@
 
 import tempfile
+import time
 from pathlib import Path
 
 import speech_recognition as sr
@@ -132,7 +133,7 @@ class SpeechToText:
 
 
 
-    def transcribe_audio_file(self, audio_path: str | Path) -> str:
+    def transcribe_audio_file(self, audio_path: str | Path, beam_size: int = 5) -> str:
         """Transcribe an existing audio file locally with Whisper."""
 
         self.last_status = "transcribing"
@@ -145,10 +146,12 @@ class SpeechToText:
                     f"Audio file not found: {file_path}"
                 )
 
-            segments, _info = self.model.transcribe(
+            transcription_started = time.perf_counter()
+
+            segments, info = self.model.transcribe(
                 str(file_path),
                 task="transcribe",
-                beam_size=5,
+                beam_size=beam_size,
                 temperature=0.0,
                 initial_prompt=self.INITIAL_PROMPT,
                 condition_on_previous_text=False,
@@ -163,6 +166,21 @@ class SpeechToText:
                 for segment in segments
                 if segment.text.strip()
             ).strip()
+
+            transcription_elapsed = time.perf_counter() - transcription_started
+            audio_duration = getattr(info, "duration", None)
+
+            if isinstance(audio_duration, (int, float)):
+                print(
+                    f"[WHISPER TIMING] Processing: {transcription_elapsed:.2f}s | "
+                    f"Audio duration: {info.duration:.2f}s",
+                    flush=True,
+            )
+            else:
+                print(
+                    f"[WHISPER TIMING] Processing: {transcription_elapsed:.2f}s",
+                    flush=True,
+                )
 
             if text:
                 self.last_status = "success"

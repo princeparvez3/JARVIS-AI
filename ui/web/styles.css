@@ -267,7 +267,8 @@ button {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-height: 0;
     padding: 0 0 5px;
 }
 
@@ -398,7 +399,7 @@ button {
     background: rgba(12, 20, 34, .8);
     border: 1px solid var(--border);
     border-radius: 14px;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: 0 12px 50px rgba(0,0,0,.16);
 }
 
@@ -490,7 +491,8 @@ button {
     width: 100%;
     color: #c3d0e1;
     font-size: 12px;
-    line-height: 1.7;
+    line-height: 1.4;
+    margin-bottom: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -2183,4 +2185,266 @@ button {
 .app-shell {
     position: relative;
     z-index: 1;
+}
+/* =========================================
+   CHAT HISTORY SIDEBAR
+========================================= */
+
+.chat-history-section {
+    min-height: 100px;
+}
+
+.new-chat-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 12px;
+    color: var(--cyan);
+    background: rgba(57, 217, 255, .07);
+    border: 1px solid rgba(57, 217, 255, .2);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.new-chat-button:hover {
+    background: rgba(57, 217, 255, .15);
+    border-color: var(--cyan);
+}
+
+.new-chat-button span {
+    font-size: 18px;
+}
+
+.chat-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.chat-history-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.chat-history-item {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding: 9px 10px;
+    color: #92a2b9;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.chat-history-item:hover {
+    color: white;
+    background: rgba(57, 217, 255, .06);
+}
+
+.chat-history-item.active {
+    color: var(--cyan);
+    background: rgba(57, 217, 255, .09);
+    border-color: rgba(57, 217, 255, .18);
+}
+
+.chat-history-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+.chat-history-row:hover .chat-history-actions {
+    opacity: 1;
+}
+
+.chat-history-actions button {
+    width: 25px;
+    height: 25px;
+    color: #92a2b9;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.chat-history-actions button:hover {
+    color: var(--cyan);
+    background: rgba(57, 217, 255, .1);
+}
+
+.chat-history-actions button:last-child:hover {
+    color: #ff6b6b;
+}
+
+.chat-history-empty {
+    padding: 10px 5px;
+    color: #71859f;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* =========================================
+   JARVIS UI VISIBILITY AND BUTTON RESTORE
+========================================= */
+
+/* Restore New Chat button using original HTML class */
+.chat-new-button,
+.new-chat-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 12px;
+    color: var(--cyan);
+    background: rgba(57, 217, 255, .07);
+    border: 1px solid rgba(57, 217, 255, .2);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.chat-new-button:hover,
+.new-chat-button:hover {
+    background: rgba(57, 217, 255, .15);
+    border-color: var(--cyan);
+}
+
+.chat-new-button span,
+.new-chat-button span {
+    font-size: 18px;
+}
+
+/* Keep chat input and controls visible */
+.chat-input-area {
+    position: relative;
+    z-index: 5;
+    display: block;
+    flex-shrink: 0;
+    visibility: visible;
+}
+
+.input-actions,
+.input-buttons {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    visibility: visible;
+}
+
+.input-buttons {
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+#voice-button,
+#send-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Correct background layering */
+.jarvis-video-background {
+    z-index: -1;
+}
+
+#particle-background {
+    z-index: 0;
+}
+
+.app-shell {
+    position: relative;
+    z-index: 1;
+}
+
+/* CHAT HISTORY - INDEPENDENT SIDEBAR SCROLL */
+@media (min-width: 769px) {
+    .sidebar {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .chat-history-section {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 0;
+    }
+
+    .chat-history-section > .section-label,
+    .chat-history-section > .new-chat-button {
+        flex-shrink: 0;
+    }
+
+    .chat-history-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(57, 217, 255, .55) transparent;
+    }
+
+    .chat-history-list::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .chat-history-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .chat-history-list::-webkit-scrollbar-thumb {
+        background: rgba(57, 217, 255, .45);
+        border-radius: 10px;
+    }
+
+    .chat-history-list::-webkit-scrollbar-thumb:hover {
+        background: var(--cyan);
+    }
+}
+@media (min-width: 769px) {
+    .sidebar-section:not(.chat-history-section) {
+        flex-shrink: 0;
+        margin-bottom: 16px;
+    }
+
+    .brand {
+        padding-bottom: 22px;
+    }
+
+    .nav-item {
+        padding-top: 9px;
+        padding-bottom: 9px;
+    }
+
+    .chat-history-section {
+        flex: 1 1 auto;
+        min-height: 130px;
+    }
 }

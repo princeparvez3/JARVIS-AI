@@ -123,6 +123,25 @@ class TestMemoryCommandHandler(unittest.TestCase):
 
         self.assertIsNone(result)
 
+    def test_conversation_summary_question_is_not_memory_command(self):
+        result = self.router.handle(
+            "What is the summary of our project now?"
+        )
+
+        self.assertIsNone(result)
+
+    def test_personal_memory_question_is_still_recognized(self):
+        self.memory.save("project name", "JARVIS AI")
+
+        result = self.router.handle(
+            "What is my project name?"
+        )
+
+        self.assertEqual(
+            result,
+            "Your project name is JARVIS AI.",
+        )
+
     def test_jarvis_prefix(self):
         result = self.router.handle(
             "Hey Jarvis, remember that my favorite color is blue"

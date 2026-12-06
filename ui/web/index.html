@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,13 +14,14 @@
     <canvas id="particle-background" aria-hidden="true"></canvas>
 
     <video class="jarvis-video-background" autoplay muted loop playsinline preload="auto" aria-hidden="true">
-        <source src="/static/assets/jarvis-background-optimized.mp4" type="video/mp4">
+        <source src="/static/assets/jarvis-background-smooth.mp4" type="video/mp4">
     </video>
 
     <div class="app-shell">
 
         <!-- Sidebar -->
         <aside class="sidebar">
+
             <div class="brand">
                 <div class="brand-icon">J</div>
                 <div>
@@ -28,47 +30,73 @@
                 </div>
             </div>
 
+            <!-- Workspace Navigation -->
             <div class="sidebar-section">
                 <p class="section-label">WORKSPACE</p>
+
                 <button class="nav-item active" data-page="chat">
                     <span>◈</span> AI Assistant
                 </button>
+
                 <button class="nav-item" data-page="agents">
                     <span>⌘</span> AI Agents
                 </button>
+
                 <button class="nav-item" data-page="memory">
                     <span>◉</span> Memory
                 </button>
+
                 <button class="nav-item" data-page="computer">
                     <span>▣</span> Computer Control
                 </button>
             </div>
 
+            <!-- System Navigation -->
             <div class="sidebar-section">
                 <p class="section-label">SYSTEM</p>
+
                 <button class="nav-item" data-page="activity">
                     <span>⌁</span> Activity
                 </button>
+
                 <button class="nav-item" data-page="settings">
                     <span>⚙</span> Settings
                 </button>
             </div>
 
+            <!-- Chat History -->
+            <div class="sidebar-section chat-history-section">
+                <p class="section-label">CHAT HISTORY</p>
+
+                <button class="chat-new-button" id="new-chat-button" type="button">
+                    <span>+</span> New Chat
+                </button>
+
+                <div class="chat-history-list" id="chat-history-list">
+                    <!-- Saved conversations will load here -->
+                </div>
+            </div>
+
+            <!-- Sidebar Profile -->
             <div class="sidebar-bottom">
                 <div class="profile-card">
                     <div class="profile-avatar">P</div>
+
                     <div>
                         <strong>JARVIS User</strong>
                         <span>Local System</span>
                     </div>
+
                     <span class="online-dot"></span>
                 </div>
             </div>
+
         </aside>
 
-        <!-- Main application -->
+        <!-- Main Application -->
         <main class="main-content">
 
+            <!-- Topbar -->
             <header class="topbar">
                 <div>
                     <p class="topbar-label">PERSONAL AI SYSTEM</p>
@@ -85,52 +113,66 @@
             <section class="page active" id="page-chat">
 
                 <div class="welcome-section">
+
                     <div class="orb-container">
                         <div class="orb-ring ring-one"></div>
                         <div class="orb-ring ring-two"></div>
                         <div class="orb-ring ring-three"></div>
+
                         <div class="orb-core">
                             <div class="orb-inner"></div>
                         </div>
+
                         <div class="orb-particle particle-one"></div>
                         <div class="orb-particle particle-two"></div>
                     </div>
 
-
                     <p class="eyebrow">ARTIFICIAL INTELLIGENCE SYSTEM</p>
+
                     <h2>How can I help you <span>today?</span></h2>
+
                     <p class="welcome-description">
                         Your personal AI assistant is ready.
                         Ask anything or give a command.
                     </p>
+
                 </div>
 
+                <!-- Conversation -->
                 <div class="chat-container">
+
                     <div class="chat-header">
                         <div>
                             <span class="live-dot"></span>
                             <strong>Conversation</strong>
                         </div>
+
                         <span class="chat-mode">GEMINI AI</span>
                     </div>
 
                     <div class="chat-messages" id="chat-messages">
+
                         <div class="message assistant-message">
                             <div class="message-avatar">J</div>
+
                             <div class="message-content">
                                 <span class="message-author">JARVIS</span>
+
                                 <p>
                                     Hello! I am JARVIS, your personal AI
                                     assistant. How may I assist you?
                                 </p>
                             </div>
                         </div>
+
                     </div>
 
+                    <!-- Chat Input -->
                     <div class="chat-input-area">
 
                         <div class="agent-selector-container">
                             <label for="agent-selector">ACTIVE AGENT</label>
+
                             <select id="agent-selector" class="agent-selector">
                                 <option value="auto">Auto — Smart Routing</option>
                                 <option value="research">Research Agent</option>
@@ -140,21 +182,34 @@
                             </select>
                         </div>
 
-                        <textarea id="message-input" placeholder="Message JARVIS..." rows="1"
-                            maxlength="10000"></textarea>
+                        <textarea
+                            id="message-input"
+                            placeholder="Message JARVIS..."
+                            rows="1"
+                            maxlength="10000"
+                        ></textarea>
 
                         <div class="input-actions">
+
                             <span class="input-hint">
-                                ENTER to send · SHIFT + ENTER for new line
+                                ENTER to send Â· SHIFT + ENTER for new line
                             </span>
 
                             <div class="input-buttons">
 
-                                <button class="icon-button" id="voice-button" title="Voice input"
-                                    type="button">🎙</button>
+                                <button
+                                    class="icon-button"
+                                    id="voice-button"
+                                    title="Voice input"
+                                    type="button"
+                                >🎙</button>
 
                                 <!-- Voice Waveform -->
-                                <div class="voice-waveform" id="voice-waveform" aria-hidden="true">
+                                <div
+                                    class="voice-waveform"
+                                    id="voice-waveform"
+                                    aria-hidden="true"
+                                >
                                     <span></span>
                                     <span></span>
                                     <span></span>
@@ -162,68 +217,89 @@
                                     <span></span>
                                 </div>
 
-                                <button class="send-button" id="send-button">
+                                <button class="send-button" id="send-button" type="button">
                                     SEND <span>➤</span>
                                 </button>
+
                             </div>
                         </div>
+
                     </div>
                 </div>
+
             </section>
 
-            <!-- Other Pages -->
+            <!-- AI Agents Page -->
             <section class="page" id="page-agents">
+
                 <div class="page-heading">
                     <p class="eyebrow">INTELLIGENCE NETWORK</p>
                     <h2>AI Agents</h2>
                     <p>Specialized agents working together.</p>
                 </div>
+
                 <div class="agent-grid" id="agent-grid">
+
                     <div class="info-card">
                         <h3>Research Agent</h3>
                         <p>Research and verified information.</p>
                     </div>
+
                     <div class="info-card">
                         <h3>Coding Agent</h3>
                         <p>Programming and development assistance.</p>
                     </div>
+
                     <div class="info-card">
                         <h3>Analysis Agent</h3>
                         <p>Data analysis and reasoning.</p>
                     </div>
+
                     <div class="info-card">
                         <h3>General Agent</h3>
                         <p>Everyday AI assistance.</p>
                     </div>
+
                 </div>
+
             </section>
 
+            <!-- Memory Page -->
             <section class="page" id="page-memory">
+
                 <div class="page-heading">
                     <p class="eyebrow">LONG-TERM STORAGE</p>
                     <h2>Memory Center</h2>
                     <p>JARVIS saved information.</p>
                 </div>
+
                 <div class="info-card">
                     <h3>Saved Memories</h3>
                     <div class="large-number" id="memory-count">--</div>
                     <p>Total stored memories</p>
                 </div>
+
             </section>
 
+            <!-- Computer Control Page -->
             <section class="page" id="page-computer">
+
                 <div class="page-heading">
                     <p class="eyebrow">DESKTOP AUTOMATION</p>
                     <h2>Computer Control</h2>
                     <p>Control your local computer through approved commands.</p>
                 </div>
+
                 <div class="info-card">
                     <h3>Computer Protection</h3>
                     <p id="security-status">Loading security status...</p>
                 </div>
+
             </section>
 
+            <!-- Activity Page -->
             <section class="page" id="page-activity">
+
                 <div class="page-heading">
                     <p class="eyebrow">SYSTEM MONITOR</p>
                     <h2>Activity Center</h2>
@@ -236,12 +312,18 @@
                 </div>
 
                 <div class="info-card activity-timeline-card">
+
                     <div class="timeline-header">
                         <div>
                             <h3>Agent Activity Timeline</h3>
                             <p>Recent JARVIS and AI agent events.</p>
                         </div>
-                        <button id="clear-activity" class="clear-activity-button" type="button">
+
+                        <button
+                            id="clear-activity"
+                            class="clear-activity-button"
+                            type="button"
+                        >
                             CLEAR HISTORY
                         </button>
                     </div>
@@ -249,22 +331,28 @@
                     <div id="activity-timeline" class="activity-timeline">
                         <p class="timeline-empty">No activity recorded yet.</p>
                     </div>
+
                 </div>
 
             </section>
 
+            <!-- Settings Page -->
             <section class="page" id="page-settings">
+
                 <div class="page-heading">
                     <p class="eyebrow">CONFIGURATION</p>
                     <h2>Settings</h2>
                     <p>JARVIS system information.</p>
                 </div>
+
                 <div class="info-card">
                     <h3>System Information</h3>
                     <p id="system-info">Loading system information...</p>
                 </div>
+
             </section>
 
+            <!-- Footer -->
             <footer class="app-footer">
                 <span>JARVIS AI SYSTEM</span>
                 <span>POWERED BY GEMINI</span>
@@ -272,59 +360,85 @@
 
         </main>
 
-        <!-- Right information panel -->
+        <!-- Right Information Panel -->
         <aside class="right-panel">
+
             <div class="panel-heading">
                 <p class="eyebrow">SYSTEM OVERVIEW</p>
                 <h3>Live Monitor</h3>
             </div>
 
+            <!-- AI Engine -->
             <div class="monitor-card">
+
                 <div class="monitor-title">
                     <span>AI ENGINE</span>
                     <span class="live-dot"></span>
                 </div>
+
                 <h2 id="ai-engine-status">CHECKING</h2>
                 <p id="model-name">Gemini</p>
+
             </div>
 
+            <!-- Memory Storage -->
             <div class="monitor-card">
+
                 <div class="monitor-title">
                     <span>MEMORY STORAGE</span>
                     <span>◉</span>
                 </div>
+
                 <h2 id="panel-memory-count">--</h2>
                 <p>Saved memories</p>
+
             </div>
 
+            <!-- Security -->
             <div class="monitor-card">
+
                 <div class="monitor-title">
                     <span>SECURITY</span>
                     <span class="live-dot"></span>
                 </div>
+
                 <h2>PROTECTED</h2>
                 <p>Permission system active</p>
+
             </div>
 
+            <!-- Current Activity -->
             <div class="system-activity">
                 <p class="eyebrow">CURRENT ACTIVITY</p>
+
                 <div class="activity-indicator">
                     <span class="activity-pulse"></span>
                     <span id="right-activity">System initializing...</span>
                 </div>
             </div>
 
+            <!-- Panel Footer -->
             <div class="panel-footer">
                 <div class="footer-orb">J</div>
-                <p>JARVIS CORE<br><span>ALL SYSTEMS MONITORED</span></p>
+                <p>
+                    JARVIS CORE<br>
+                    <span>ALL SYSTEMS MONITORED</span>
+                </p>
             </div>
+
         </aside>
 
     </div>
 
-    <!-- JARVIS PERMISSION APPROVAL MODAL -->
+    <!-- JARVIS Permission Approval Modal -->
     <div id="permission-modal" class="permission-overlay" hidden>
-        <div class="permission-modal" role="dialog" aria-modal="true" aria-labelledby="permission-title">
+
+        <div
+            class="permission-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="permission-title"
+        >
 
             <div class="permission-icon">⚠</div>
 
@@ -356,9 +470,10 @@
             </p>
 
         </div>
+
     </div>
 
     <script src="/static/app.js"></script>
-</body>
 
+</body>
 </html>

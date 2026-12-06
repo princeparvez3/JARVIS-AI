@@ -168,7 +168,7 @@ class MemoryCommandHandler:
 
         # Retrieve one saved memory.
         retrieve_match = re.fullmatch(
-            r"(?:what is|do you remember)\s+(?:my\s+)?(.+)",
+            r"(?:what is my|do you remember)\s+(.+)",
             command,
             flags=re.IGNORECASE,
         )
