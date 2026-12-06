@@ -1,7 +1,6 @@
 
 from pathlib import Path
 import secrets
-import tempfile
 import time
 from threading import Event, Lock
 from typing import Any
@@ -17,7 +16,6 @@ import uvicorn
 
 from ui.dashboard_controller import DashboardController
 from memory.chat_history_manager import ChatHistoryManager
-from voice.speech_to_text import SpeechToText
 
 
 WEB_DIR = Path(__file__).resolve().parent
@@ -35,7 +33,7 @@ chat_lock = Lock()
 voice_lock = Lock()
 extension_pair_lock = Lock()
 
-voice_engine: SpeechToText | None = None
+
 paired_extension_token: str | None = None
 
 pending_permissions: dict[str, dict[str, Any]] = {}
@@ -372,18 +370,22 @@ async def submit_permission_decision(
     }
 
 
-def transcribe_browser_audio(audio_path: str) -> str:
-    """Transcribe browser-recorded audio using one reusable Whisper model."""
 
-    global voice_engine
+def transcribe_browser_audio(
+    audio_data: bytes,
+    mime_type: str,
+) -> str:
+    """Transcribe browser-recorded audio using the existing Gemini client."""
 
     with voice_lock:
-        if voice_engine is None:
-            voice_engine = SpeechToText(model_size="base")
+        if controller.gemini_client is None:
+            raise RuntimeError(
+                "Gemini client is unavailable. Check server configuration."
+            )
 
-        return voice_engine.transcribe_audio_file(
-            audio_path,
-            beam_size=1,
+        return controller.gemini_client.transcribe_audio(
+            audio_data,
+            mime_type=mime_type,
         )
 
 
@@ -407,15 +409,17 @@ def process_chat_message(
     return result
 
 
+
 @app.post("/api/voice/transcribe")
 async def transcribe_voice(request: Request) -> dict[str, Any]:
-    """Receive browser audio and transcribe it using local Whisper."""
+    """Receive browser audio and transcribe it using Gemini."""
 
     started_at = time.perf_counter()
 
     content_type = request.headers.get("content-type", "")
+    mime_type = content_type.split(";", 1)[0].strip().lower()
 
-    if not content_type.startswith("audio/"):
+    if not mime_type.startswith("audio/"):
         raise HTTPException(
             status_code=415,
             detail="Unsupported audio format.",
@@ -435,24 +439,17 @@ async def transcribe_voice(request: Request) -> dict[str, Any]:
             detail="Audio file is too large. Maximum size is 15 MB.",
         )
 
-    audio_path = None
-
     try:
-        with tempfile.NamedTemporaryFile(
-            suffix=".webm",
-            delete=False,
-        ) as audio_file:
-            audio_file.write(audio_data)
-            audio_path = Path(audio_file.name)
-
         text = await run_in_threadpool(
             transcribe_browser_audio,
-            str(audio_path),
+            audio_data,
+            mime_type,
         )
 
         elapsed = time.perf_counter() - started_at
         print(
-            f"[VOICE TIMING] Transcription completed in {elapsed:.2f} seconds",
+            f"[VOICE TIMING] Gemini transcription completed "
+            f"in {elapsed:.2f} seconds",
             flush=True,
         )
 
@@ -478,10 +475,6 @@ async def transcribe_voice(request: Request) -> dict[str, Any]:
                 f"{type(exc).__name__}: {exc}"
             ),
         ) from exc
-
-    finally:
-        if audio_path is not None:
-            audio_path.unlink(missing_ok=True)
 
 
 @app.post("/api/chat")

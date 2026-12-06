@@ -66,6 +66,59 @@ class TestGeminiClient(unittest.TestCase):
         self.assertIn("Hello", call_kwargs["contents"])
         self.assertIn("Roman Urdu", call_kwargs["contents"])
 
+
+    @patch("core.llm_client.types.Part.from_bytes")
+    def test_transcribe_audio_returns_text(self, mock_from_bytes):
+        mock_audio_part = object()
+        mock_from_bytes.return_value = mock_audio_part
+
+        self.fake_client.models.generate_content.return_value = (
+            SimpleNamespace(text="  Assalam o Alaikum  ")
+        )
+
+        result = self.jarvis.transcribe_audio(
+            b"fake audio data",
+            mime_type="audio/webm",
+        )
+
+        self.assertEqual(result, "Assalam o Alaikum")
+
+        mock_from_bytes.assert_called_once_with(
+            data=b"fake audio data",
+            mime_type="audio/webm",
+        )
+
+        call_kwargs = (
+            self.fake_client.models.generate_content.call_args.kwargs
+        )
+
+        self.assertEqual(call_kwargs["model"], "gemini-3.8-flash")
+        self.assertIs(call_kwargs["contents"][1], mock_audio_part)
+
+    def test_transcribe_audio_rejects_empty_data(self):
+        with self.assertRaisesRegex(ValueError, "non-empty bytes"):
+            self.jarvis.transcribe_audio(b"")
+
+        self.fake_client.models.generate_content.assert_not_called()
+
+    def test_transcribe_audio_rejects_invalid_mime_type(self):
+        with self.assertRaisesRegex(ValueError, "MIME type"):
+            self.jarvis.transcribe_audio(
+                b"fake audio",
+                mime_type="text/plain",
+            )
+
+        self.fake_client.models.generate_content.assert_not_called()
+
+    def test_transcribe_audio_rejects_empty_response(self):
+        self.fake_client.models.generate_content.return_value = (
+            SimpleNamespace(text="   ")
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "empty transcript"):
+            self.jarvis.transcribe_audio(b"fake audio")
+
+
     def test_empty_model_response_raises_error(self):
         self.fake_client.models.generate_content.return_value = (
             SimpleNamespace(text="   ")

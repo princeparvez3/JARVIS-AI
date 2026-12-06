@@ -1,13 +1,14 @@
 
-import sqlite3
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
+from memory.database import connect_database
+
 
 class ChatHistoryManager:
-    """Persist JARVIS conversations and messages using SQLite."""
+    """Persist JARVIS conversations using SQLite or PostgreSQL."""
 
     VALID_ROLES = {"user", "assistant"}
     MAX_TITLE_LENGTH = 200
@@ -24,27 +25,18 @@ class ChatHistoryManager:
             )
 
         self.database_path = Path(database_path)
-        self.database_path.parent.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
 
         self._initialize_database()
 
     @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
-        connection = sqlite3.connect(self.database_path)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
+    def _connect(self) -> Iterator:
+        """Connect using the configured SQLite or PostgreSQL backend."""
 
-        try:
-            with connection:
-                yield connection
-        finally:
-            connection.close()
+        with connect_database(self.database_path) as connection:
+            yield connection
 
     def _initialize_database(self) -> None:
-        """Create chat tables without modifying existing memory data."""
+        """Create chat tables without modifying existing chat data."""
 
         with self._connect() as connection:
             connection.execute(
@@ -58,7 +50,6 @@ class ChatHistoryManager:
                 """
             )
 
-            # Safely add summary fields to existing chat databases.
             chat_columns = {
                 row["name"]
                 for row in connection.execute(
@@ -154,13 +145,26 @@ class ChatHistoryManager:
             if chat is None:
                 raise ValueError("Chat does not exist.")
 
-            cursor = connection.execute(
-                """
-                INSERT INTO chat_messages (chat_id, role, content)
-                VALUES (?, ?, ?)
-                """,
-                (chat_id, role, content),
-            )
+            if connection.is_postgres:
+                cursor = connection.execute(
+                    """
+                    INSERT INTO chat_messages (chat_id, role, content)
+                    VALUES (?, ?, ?)
+                    RETURNING id
+                    """,
+                    (chat_id, role, content),
+                )
+                message_id = cursor.fetchone()["id"]
+
+            else:
+                cursor = connection.execute(
+                    """
+                    INSERT INTO chat_messages (chat_id, role, content)
+                    VALUES (?, ?, ?)
+                    """,
+                    (chat_id, role, content),
+                )
+                message_id = cursor.lastrowid
 
             connection.execute(
                 """
@@ -171,7 +175,7 @@ class ChatHistoryManager:
                 (chat_id,),
             )
 
-            return int(cursor.lastrowid)
+            return int(message_id)
 
     def get_chats(self) -> list[dict]:
         with self._connect() as connection:
@@ -249,7 +253,10 @@ class ChatHistoryManager:
         if not isinstance(summary, str):
             raise ValueError("Summary must be a string.")
 
-        if not isinstance(through_message_id, int) or through_message_id < 0:
+        if (
+            not isinstance(through_message_id, int)
+            or through_message_id < 0
+        ):
             raise ValueError("Invalid summary message position.")
 
         with self._connect() as connection:

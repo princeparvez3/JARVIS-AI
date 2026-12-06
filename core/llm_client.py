@@ -125,6 +125,77 @@ class GeminiClient:
 
         raise RuntimeError("Gemini request failed unexpectedly.")
 
+
+    def _transcribe_with_retry(
+        self,
+        audio_data: bytes,
+        mime_type: str,
+    ):
+        """Send audio to Gemini with retry handling."""
+
+        prompt = (
+            "Transcribe the spoken audio accurately. "
+            "Return only the words actually spoken, without explanations "
+            "or additional commentary. "
+            "Preserve the original spoken language. "
+            "If the speaker uses Roman Urdu, write it in Latin letters. "
+            "Do not translate the speech into another language."
+        )
+
+        contents = [
+            prompt,
+            types.Part.from_bytes(
+                data=audio_data,
+                mime_type=mime_type,
+            ),
+        ]
+
+        for attempt in range(self.MAX_ATTEMPTS):
+            try:
+                return self._client.models.generate_content(
+                    model=self.settings.gemini_model,
+                    contents=contents,
+                )
+
+            except Exception as exc:
+                final_attempt = attempt == self.MAX_ATTEMPTS - 1
+
+                if (
+                    final_attempt
+                    or not self._is_retryable_error(exc)
+                ):
+                    raise
+
+                time.sleep(self.RETRY_DELAYS[attempt])
+
+        raise RuntimeError("Gemini audio transcription failed.")
+
+    def transcribe_audio(
+        self,
+        audio_data: bytes,
+        mime_type: str = "audio/webm",
+    ) -> str:
+        """Transcribe uploaded audio using Gemini."""
+
+        if not isinstance(audio_data, bytes) or not audio_data:
+            raise ValueError("Audio data must be non-empty bytes.")
+
+        if not isinstance(mime_type, str) or not mime_type.startswith("audio/"):
+            raise ValueError("A valid audio MIME type is required.")
+
+        response = self._transcribe_with_retry(
+            audio_data,
+            mime_type,
+        )
+
+        transcript = response.text
+
+        if not transcript or not transcript.strip():
+            raise RuntimeError("Gemini returned an empty transcript.")
+
+        return transcript.strip()
+
+
     def generate_response(self, prompt: str) -> str:
         """Generate a text response from Gemini."""
 

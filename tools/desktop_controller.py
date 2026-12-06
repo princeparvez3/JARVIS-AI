@@ -1,5 +1,9 @@
 
-import pyautogui
+try:
+    import pyautogui
+except Exception:
+    # Desktop automation may be unavailable in headless cloud environments.
+    pyautogui = None
 
 
 class DesktopController:
@@ -14,24 +18,34 @@ class DesktopController:
 
         self.duration = float(duration)
 
-        # Emergency stop: move mouse to a screen corner.
-        pyautogui.FAILSAFE = True
+        if pyautogui is not None:
+            # Emergency stop: move mouse to a screen corner.
+            pyautogui.FAILSAFE = True
+
+    @staticmethod
+    def _require_desktop() -> None:
+        if pyautogui is None:
+            raise RuntimeError(
+                "Desktop automation is unavailable in this environment. "
+                "Run JARVIS on your local Windows computer to use this feature."
+            )
 
     def get_screen_size(self) -> tuple[int, int]:
         """Return screen width and height."""
+        self._require_desktop()
 
         size = pyautogui.size()
         return size.width, size.height
 
     def get_mouse_position(self) -> tuple[int, int]:
         """Return current mouse coordinates."""
+        self._require_desktop()
 
         position = pyautogui.position()
         return position.x, position.y
 
     def _validate_coordinates(self, x: int, y: int) -> None:
         """Validate coordinates before desktop interaction."""
-
         if isinstance(x, bool) or not isinstance(x, int):
             raise TypeError("X coordinate must be an integer.")
 
@@ -45,14 +59,10 @@ class DesktopController:
 
     def move_mouse(self, x: int, y: int) -> str:
         """Move mouse to a valid screen coordinate."""
-
+        self._require_desktop()
         self._validate_coordinates(x, y)
 
-        pyautogui.moveTo(
-            x,
-            y,
-            duration=self.duration,
-        )
+        pyautogui.moveTo(x, y, duration=self.duration)
 
         return f"Mouse moved to ({x}, {y})."
 
@@ -64,7 +74,7 @@ class DesktopController:
         clicks: int = 1,
     ) -> str:
         """Click at validated coordinates."""
-
+        self._require_desktop()
         self._validate_coordinates(x, y)
 
         if button not in {"left", "right"}:
@@ -85,11 +95,11 @@ class DesktopController:
         )
 
         action = "Double-clicked" if clicks == 2 else "Clicked"
-
         return f"{action} at ({x}, {y}) with {button} button."
 
     def type_text(self, text: str) -> str:
         """Type plain text using the keyboard."""
+        self._require_desktop()
 
         if not isinstance(text, str):
             raise TypeError("Text must be a string.")
@@ -100,15 +110,13 @@ class DesktopController:
         if len(text) > 1000:
             raise ValueError("Text cannot exceed 1000 characters.")
 
-        pyautogui.write(
-            text,
-            interval=0.02,
-        )
+        pyautogui.write(text, interval=0.02)
 
         return f"Typed {len(text)} characters."
 
     def press_key(self, key: str) -> str:
         """Press one approved keyboard key."""
+        self._require_desktop()
 
         if not isinstance(key, str):
             raise TypeError("Key must be a string.")

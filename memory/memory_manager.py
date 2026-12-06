@@ -1,13 +1,14 @@
 
 import re
-import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
+from memory.database import connect_database
+
 
 class MemoryManager:
-    """Store, retrieve, and search JARVIS memories using local SQLite."""
+    """Store, retrieve and search memories using SQLite or PostgreSQL."""
 
     VALID_IMPORTANCE = {"low", "medium", "high"}
 
@@ -22,28 +23,17 @@ class MemoryManager:
             )
 
         self.database_path = Path(database_path)
-        self.database_path.parent.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
-
         self._initialize_database()
 
     @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
-        """Commit or roll back transactions, then always close."""
+    def _connect(self) -> Iterator:
+        """Connect using the configured database backend."""
 
-        connection = sqlite3.connect(self.database_path)
-        connection.row_factory = sqlite3.Row
-
-        try:
-            with connection:
-                yield connection
-        finally:
-            connection.close()
+        with connect_database(self.database_path) as connection:
+            yield connection
 
     def _initialize_database(self) -> None:
-        """Create the table and safely migrate older database schemas."""
+        """Create the table and safely migrate older schemas."""
 
         with self._connect() as connection:
             connection.execute(
@@ -215,7 +205,11 @@ class MemoryManager:
                 "Search query must be a non-empty string."
             )
 
-        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or limit < 1
+        ):
             raise ValueError("Search limit must be a positive integer.")
 
         if category is not None:
@@ -264,8 +258,12 @@ class MemoryManager:
         results = []
 
         for row in rows:
-            key_terms = set(re.findall(r"\w+", row["key"].lower()))
-            value_terms = set(re.findall(r"\w+", row["value"].lower()))
+            key_terms = set(
+                re.findall(r"\w+", row["key"].lower())
+            )
+            value_terms = set(
+                re.findall(r"\w+", row["value"].lower())
+            )
 
             key_matches = len(query_terms & key_terms)
             value_matches = len(query_terms & value_terms)
