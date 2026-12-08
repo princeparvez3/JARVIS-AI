@@ -93,7 +93,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## ⚙️ Configuration
+## Configuration
 
 1. Create a local `.env` file from the example:
 
